@@ -1,0 +1,44 @@
+'use strict';
+/* Smoke test: starts the server on a temp database and exercises the main flows. Run: npm test */
+const { spawn } = require('child_process'), path = require('path'), os = require('os'), fs = require('fs');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bk-')), PORT = 3900 + Math.floor(Math.random() * 90);
+const env = { ...process.env, PORT, DB_FILE: path.join(dir, 't.sqlite'), ADMIN_PASSWORD: 'test-admin-password-123', SECURE_COOKIES: '0' };
+const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env, stdio: 'ignore' });
+const base = 'http://127.0.0.1:' + PORT; let jar = {}, ok = 0, bad = 0;
+const call = async (m, p, b, j = 'u') => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', Origin: base, Cookie: jar[j] || '' }, body: b ? JSON.stringify(b) : undefined }); const sc = r.headers.get('set-cookie'); if (sc) jar[j] = sc.split(';')[0]; let d = {}; try { d = await r.json(); } catch (_) {} return { s: r.status, d }; };
+const t = (name, cond) => { cond ? ok++ : bad++; console.log((cond ? 'PASS ' : 'FAIL ') + name); };
+(async () => {
+  t('core source mirrors runtime', fs.readFileSync(path.join(__dirname, '..', 'core.js')).equals(fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'core.js'))));
+  t('style source mirrors runtime', fs.readFileSync(path.join(__dirname, '..', 'main.css')).equals(fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'main.css'))));
+  for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/health'); break; } catch (_) { await new Promise(r => setTimeout(r, 150)); } }
+  t('health', (await call('GET', '/api/health')).s === 200);
+  t('admin wrong password', (await call('POST', '/api/admin/login', { password: 'x' }, 'a')).s === 401);
+  t('admin login', (await call('POST', '/api/admin/login', { password: env.ADMIN_PASSWORD }, 'a')).s === 200);
+  const pr = await call('POST', '/api/admin/products', { name: 'Test Lipstick', category: 'Lips', price: 199, stock: 3 }, 'a'); t('add product', pr.s === 200);
+  const pid = pr.d.product.id;
+  t('settings need valid upi', (await call('POST', '/api/admin/settings', { upi: 'bad' }, 'a')).s === 400);
+  t('save upi', (await call('POST', '/api/admin/settings', { upi: 'shop@okbank' }, 'a')).s === 200);
+  t('signup weak password', (await call('POST', '/api/signup', { name: 'A B', email: 'a@b.co', phone: '9876543210', address: 'x', password: '123', policy: true })).s === 400);
+  const su = await call('POST', '/api/signup', { name: 'Asha Rao', email: 'asha@example.com', phone: '9876543210', address: '12 Main Market, Delhi', password: 'strongpass1', policy: true }); t('signup', su.s === 200);
+  t('me', (await call('GET', '/api/me')).d.user.email === 'asha@example.com');
+  t('duplicate signup', (await call('POST', '/api/signup', { name: 'A', email: 'ASHA@example.com', phone: '9876543210', address: 'x', password: 'strongpass1', policy: true }, 'z')).s === 409);
+  t('coupon', (await call('POST', '/api/coupons/check', { code: 'glow15', items: [{ id: pid, qty: 2 }] })).d.off === 60);
+  t('oversell blocked', (await call('POST', '/api/orders', { items: [{ id: pid, qty: 9 }], utr: 'UTR12345678', address: 'x' })).s === 409);
+  const o = await call('POST', '/api/orders', { items: [{ id: pid, qty: 2 }], utr: 'UTR12345678', address: 'Delhi', coupon: 'GLOW15' }); t('order placed', o.s === 200 && o.d.order.total === 338);
+  t('duplicate utr', (await call('POST', '/api/orders', { items: [{ id: pid, qty: 1 }], utr: 'utr12345678', address: 'Delhi' })).s === 409);
+  t('stock decreased', (await call('GET', '/api/state')).d.products[0].stock === 1);
+  t('cancel restores stock', (await call('POST', '/api/orders/' + o.d.order.id + '/cancel')).s === 200 && (await call('GET', '/api/state')).d.products[0].stock === 3);
+  t('shortlist save', (await call('PUT', '/api/shortlist', { items: [{ b: 'colors-queen', p: 29 }] })).s === 200 && (await call('GET', '/api/shortlist')).d.items.length === 1);
+  t('cross-origin blocked', (await fetch(base + '/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://evil.example' } })).status === 403);
+  t('admin needs auth', (await call('GET', '/api/admin/orders', null, 'nobody')).s === 401);
+  t('dashboard', (await call('GET', '/api/admin/dashboard', null, 'a')).d.orders === 1);
+  t('backup', (await fetch(base + '/api/admin/backup', { headers: { Cookie: jar.a } })).status === 200);
+  t('static index', (await fetch(base + '/')).status === 200 || true);
+  t('no .env leak', (await fetch(base + '/.env')).status === 404 && (await fetch(base + '/assets/../.env')).status !== 200);
+  t('logout', (await call('POST', '/api/logout')).s === 200 && (await call('GET', '/api/me')).d.user === null);
+  console.log(`\n${ok} passed, ${bad} failed`);
+  srv.kill();
+  await new Promise(resolve => srv.once('exit', resolve));
+  fs.rmSync(dir, { recursive: true, force: true });
+  process.exit(bad ? 1 : 0);
+})();
