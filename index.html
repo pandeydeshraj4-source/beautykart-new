@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeautyKart | Makeup, nails and skincare catalogues</title>
+<meta name="description" content="Browse 225 catalogue pages from Colors Queen, Mila Beauté and Nature’s Essence. Lips, eyes, face, nails, skincare, body care and more, from BeautyKart in Sant Nagar, Delhi.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="BeautyKart | Beauty, shade by shade">
+<meta property="og:description" content="225 catalogue pages from Colors Queen, Mila Beauté and Nature’s Essence in one place.">
+<meta property="og:image" content="/assets/catalogues/colors-queen-001.webp">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@300..700&display=swap">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"><i></i></div>
+
+<div id="curtain" class="hold" aria-hidden="true"><b></b><b></b><span class="curtain-mark">BeautyKart</span></div>
+
+<header id="nav">
+  <a class="brand" href="#/home" aria-label="BeautyKart home">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(14 32 32)"><rect x="25" y="34" width="14" height="20" rx="2" fill="currentColor"/><rect x="26" y="29" width="12" height="6" fill="#d3081e"/><path d="M26 29V16c0-3 3-6 6-6s6 3 6 6v13z" fill="#d3081e"/></g></svg>
+    <span class="wordmark">Beauty<em>Kart</em></span>
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="#/home/brands">Catalogues</a>
+    <a href="#/home/categories">Categories</a>
+    <a href="#/home/launches">New launches</a>
+    <a href="#/shop">Shop</a>
+    <a href="#/home/franchise">Franchise</a>
+  </nav>
+  <div class="tools">
+    <button class="icon" id="btn-search" aria-label="Search the catalogues"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+    <a class="icon" href="#/saved" aria-label="Saved pages"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><b class="badge" id="saved-n">0</b></a>
+    <a class="icon" href="#/account" id="btn-account" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg></a>
+    <button class="icon" id="btn-bag" aria-label="Open bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="badge" id="bag-n">0</b></button>
+    <button class="icon menu-btn" id="btn-menu" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<div id="menu" aria-hidden="true">
+  <nav aria-label="Mobile">
+    <a href="#/home/brands">Catalogues</a>
+    <a href="#/home/categories">Categories</a>
+    <a href="#/home/launches">New launches</a>
+    <a href="#/shop">Shop</a>
+    <a href="#/home/franchise">Franchise</a>
+    <a href="#/saved">Saved pages</a>
+    <a href="#/account">Account</a>
+  </nav>
+</div>
+
+<main id="view" tabindex="-1"></main>
+
+<aside id="bag" aria-label="Shopping bag" aria-hidden="true">
+  <div class="bag-scrim" data-close-bag></div>
+  <div class="bag-panel"></div>
+</aside>
+
+<div id="reader" role="dialog" aria-modal="true" aria-label="Catalogue reader" aria-hidden="true"></div>
+<div id="search-pop" role="dialog" aria-modal="true" aria-label="Search" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:2rem;color:#fff;background:#000">BeautyKart needs JavaScript to show the catalogues. Please enable it and reload.</p></noscript>
+
+<script defer src="assets/js/fx.js"></script>
+<script defer src="assets/js/core.js"></script>
+<script defer src="assets/js/catalogue.js"></script>
+<script defer src="assets/js/pages.js"></script>
+<script defer src="assets/js/store.js"></script>
+<script defer src="assets/js/admin.js"></script>
+<script defer src="assets/js/boot.js"></script>
+</body>
+</html>
